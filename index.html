@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macro Tutor — Plan 5 Días</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c27;
+    --border: #2a2a3d;
+    --accent: #f0c14b;
+    --accent2: #e05c5c;
+    --accent3: #5ce0b0;
+    --text: #e8e8f0;
+    --text-muted: #7a7a9a;
+    --is: #f0c14b;
+    --lm: #5ce0b0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+  }
+
+  .logo p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* NAV */
+  nav {
+    flex: 1;
+    padding: 12px 0;
+  }
+
+  .nav-day {
+    padding: 6px 24px 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-top: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 2px solid transparent;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .nav-item:hover { 
+    color: var(--text); 
+    background: var(--surface2);
+  }
+
+  .nav-item.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(240,193,75,0.06);
+  }
+
+  .nav-item.completed {
+    color: var(--accent3);
+  }
+
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .nav-item.active .nav-dot { background: var(--accent); }
+  .nav-item.completed .nav-dot { background: var(--accent3); }
+
+  /* MAIN */
+  .main {
+    margin-left: 260px;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .page-header {
+    padding: 48px 56px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .page-header::after {
+    content: attr(data-day);
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 8rem;
+    color: rgba(240,193,75,0.05);
+    pointer-events: none;
+    line-height: 1;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding: 4px 10px;
+    border-radius: 2px;
+    background: rgba(240,193,75,0.12);
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .page-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    max-width: 600px;
+  }
+
+  .page-header p {
+    color: var(--text-muted);
+    margin-top: 10px;
+    font-size: 0.9rem;
+    max-width: 520px;
+  }
+
+  /* CONTENT */
+  .content {
+    padding: 40px 56px;
+    max-width: 900px;
+  }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 40px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: #3a3a55; }
+
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    letter-spacing: -0.02em;
+  }
+
+  .card p {
+    color: #b0b0cc;
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  /* CONCEPT BLOCK */
+  .concept {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+
+  .concept-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .concept p {
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: #c0c0dc;
+  }
+
+  /* GRAPH */
+  .graph-container {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 16px 0;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .graph-title {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    height: 280px;
+    margin: 0 auto;
+  }
+
+  .graph-legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 12px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 20px;
+    height: 3px;
+    border-radius: 2px;
+  }
+
+  /* QUIZ */
+  .quiz-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+
+  .quiz-header {
+    padding: 16px 24px;
+    background: rgba(240,193,75,0.06);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quiz-header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .quiz-question {
+    padding: 20px 24px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .quiz-options {
+    padding: 0 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quiz-option {
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .quiz-option:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .quiz-option.correct {
+    border-color: var(--accent3);
+    background: rgba(92,224,176,0.1);
+    color: var(--accent3);
+  }
+
+  .quiz-option.wrong {
+    border-color: var(--accent2);
+    background: rgba(224,92,92,0.1);
+    color: var(--accent2);
+  }
+
+  .quiz-option:disabled { cursor: default; }
+
+  .quiz-feedback {
+    padding: 0 24px 20px;
+    font-size: 0.83rem;
+    line-height: 1.6;
+    display: none;
+    color: #b0b0cc;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { border-left: 3px solid var(--accent3); }
+  .quiz-feedback.wrong-fb { border-left: 3px solid var(--accent2); }
+
+  /* PLAN TABLE */
+  .plan-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+
+  .plan-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plan-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(42,42,61,0.5);
+    color: #c0c0dc;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .plan-table tr:last-child td { border-bottom: none; }
+
+  .plan-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .day-badge {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.8rem;
+    text-align: center;
+    line-height: 28px;
+    flex-shrink: 0;
+  }
+
+  /* SUMMARY CARD */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .summary-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+  }
+
+  .summary-item .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .summary-item .value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    text-align: center;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--surface);
+    color: var(--accent);
+    border: 1px solid var(--border);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* SCORE */
+  .score-display {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 16px 0;
+  }
+
+  .score-number {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 3rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .score-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* CHECKLIST */
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: #c0c0dc;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .checklist li:hover { border-color: #3a3a55; }
+
+  .checklist li.done {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    border-color: rgba(92,224,176,0.2);
+  }
+
+  .check-box {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 11px;
+  }
+
+  .checklist li.done .check-box {
+    background: var(--accent3);
+    border-color: var(--accent3);
+    color: var(--bg);
+  }
+
+  /* HIGHLIGHT */
+  .highlight {
+    background: rgba(240,193,75,0.1);
+    border: 1px solid rgba(240,193,75,0.25);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82em;
+    color: var(--accent);
+  }
+
+  .hl-green {
+    background: rgba(92,224,176,0.1);
+    border-color: rgba(92,224,176,0.25);
+    color: var(--accent3);
+  }
+
+  .hl-red {
+    background: rgba(224,92,92,0.1);
+    border-color: rgba(224,92,92,0.25);
+    color: var(--accent2);
+  }
+
+  /* ALERT */
+  .alert {
+    padding: 14px 18px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin: 12px 0;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .alert-warn {
+    background: rgba(224,92,92,0.08);
+    border: 1px solid rgba(224,92,92,0.25);
+    color: #e0a0a0;
+  }
+
+  .alert-info {
+    background: rgba(92,224,176,0.08);
+    border: 1px solid rgba(92,224,176,0.25);
+    color: #90d0c0;
+  }
+
+  .alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* PAGE SECTIONS */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* SCROLL */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page.active { animation: fadeIn 0.3s ease; }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    .sidebar { 
+      position: fixed; bottom: 0; left: 0; right: 0; top: auto;
+      width: 100%; height: auto;
+      flex-direction: row;
+      border-right: none;
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .logo, .progress-section { display: none; }
+    nav { display: flex; flex-direction: row; padding: 6px; white-space: nowrap; }
+    .nav-day { display: none; }
+    .nav-item { flex-direction: column; padding: 8px 14px; font-size: 0.7rem; gap: 4px; }
+    .main { margin-left: 0; padding-bottom: 80px; }
+    .page-header { padding: 28px 24px 20px; }
+    .content { padding: 24px; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .page-header::after { display: none; }
+    .page-header h2 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo">
+    <h1>MACRO TUTOR</h1>
+    <p>Santilli · UADE · 2do Parcial</p>
+  </div>
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>Progreso</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-day">Inicio</div>
+    <div class="nav-item active" onclick="goTo('plan')">
+      <div class="nav-dot"></div>Plan 5 Días
+    </div>
+
+    <div class="nav-day">Día 1</div>
+    <div class="nav-item" onclick="goTo('d1-is')">
+      <div class="nav-dot"></div>Curva IS
+    </div>
+    <div class="nav-item" onclick="goTo('d1-lm')">
+      <div class="nav-dot"></div>Curva LM
+    </div>
+
+    <div class="nav-day">Día 2</div>
+    <div class="nav-item" onclick="goTo('d2-pol')">
+      <div class="nav-dot"></div>Pol. Fiscal y Monetaria
+    </div>
+    <div class="nav-item" onclick="goTo('d2-crowding')">
+      <div class="nav-dot"></div>Crowding-Out
+    </div>
+
+    <div class="nav-day">Día 3</div>
+    <div class="nav-item" onclick="goTo('d3-daoa')">
+      <div class="nav-dot"></div>DA-OA
+    </div>
+    <div class="nav-item" onclick="goTo('d3-phillips')">
+      <div class="nav-dot"></div>Phillips + Expectativas
+    </div>
+
+    <div class="nav-day">Día 4</div>
+    <div class="nav-item" onclick="goTo('d4-ext')">
+      <div class="nav-dot"></div>Economía Abierta
+    </div>
+    <div class="nav-item" onclick="goTo('d4-mf')">
+      <div class="nav-dot"></div>Mundell-Fleming
+    </div>
+
+    <div class="nav-day">Día 5</div>
+    <div class="nav-item" onclick="goTo('d5-repaso')">
+      <div class="nav-dot"></div>Repaso + Simulacro
+    </div>
+  </nav>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ============ PLAN ============ -->
+<div class="page active" id="page-plan">
+  <div class="page-header" data-day="PLAN">
+    <div class="tag">Panorama General</div>
+    <h2>Tu plan quirúrgico de 5 días</h2>
+    <p>Parcial: 18 de junio · Profesora Santilli · Dornbusch, Fischer & Startz</p>
+  </div>
+  <div class="content">
+    <div class="section">
+      <div class="section-title">Distribución del tiempo</div>
+      <div class="summary-grid">
+        <div class="summary-item"><div class="label">Horas totales</div><div class="value">15 hs</div></div>
+        <div class="summary-item"><div class="label">Horas por día</div><div class="value">3 hs</div></div>
+        <div class="summary-item"><div class="label">Temas críticos</div><div class="value">IS-LM + DA-OA</div></div>
+        <div class="summary-item"><div class="label">Objetivo</div><div class="value">Aprobar ✓</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Plan diario</div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table class="plan-table">
+          <thead>
+            <tr>
+              <th>Día</th>
+              <th>Tema Principal</th>
+              <th>Bloques (3hs)</th>
+              <th>Prioridad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="day-badge">1</span></td>
+              <td><strong>IS-LM Parte 1</strong><br>Curvas IS y LM</td>
+              <td>1hs teoría · 1hs gráficos · 1hs ejercicios</td>
+              <td><span class="highlight">🔴 MÁXIMA</span></td>
+            </tr>
+            <tr>
+              <td><span class="day-badge">2</span></td>
+              <td><strong>IS-LM Parte 2</strong><br>Política fiscal, monetaria, crowding-out</td>
+              <td>1hs teoría · 1hs gráficos · 1hs ejercicios</td>
+              <td><span class="highlight">🔴 MÁXIMA</span></td>
+            </tr>
+            <tr>
+              <td><span class="day-badge">3</span></td>
+              <td><strong>DA-OA + Phillips</strong><br>Modelos clásico y keynesiano, inflación</td>
+              <td>1hs DA-OA · 1hs modelos · 1hs Phillips</td>
+              <td><span class="highlight hl-green">🟡 ALTA</span></td>
+            </tr>
+            <tr>
+              <td><span class="day-badge">4</span></td>
+              <td><strong>Economía Abierta</strong><br>BP, tipos de cambio, Mundell-Fleming</td>
+              <td>1hs BP + TC · 2hs Mundell-Fleming</td>
+              <td><span class="highlight hl-green">🟡 ALTA</span></td>
+            </tr>
+            <tr>
+              <td><span class="day-badge">5</span></td>
+              <td><strong>Repaso + Simulacro</strong><br>Resúmenes + preguntas de parcial</td>
+              <td>1hs resúmenes · 2hs simulacro</td>
+              <td><span class="highlight hl-red">⚡ CLAVE</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Reglas de estudio</div>
+      <ul class="checklist" id="rules-list">
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Estudiá los días en orden — cada tema depende del anterior</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Dibujá los gráficos a mano, no los copies: eso es lo que pide Santilli</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Después de cada sección, respondé el quiz antes de avanzar</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>El día 5 es sagrado: no aprendas cosas nuevas, solo repasá</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div>Cada noche, anotá 3 frases clave de lo que aprendiste</li>
+      </ul>
+    </div>
+
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠️</div>
+      <div>IS-LM representa el 40% del parcial según la distribución de clases. Si solo tenés tiempo para estudiar un tema a fondo, que sea ese.</div>
+    </div>
+
+    <div style="text-align:center;margin-top:32px">
+      <button onclick="goTo('d1-is')" style="background:var(--accent);color:var(--bg);border:none;padding:14px 32px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;cursor:pointer;letter-spacing:0.02em;">Empezar Día 1 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 1 – IS ============ -->
+<div class="page" id="page-d1-is">
+  <div class="page-header" data-day="D1">
+    <div class="tag">Día 1 · Parte 1</div>
+    <h2>La Curva IS</h2>
+    <p>El mercado de bienes en 3 ideas simples</p>
+  </div>
+  <div class="content">
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'is-teoria')">📖 Teoría</div>
+      <div class="tab" onclick="switchTab(this,'is-grafico')">📊 Gráfico</div>
+      <div class="tab" onclick="switchTab(this,'is-quiz')">✏️ Quiz</div>
+    </div>
+
+    <div class="tab-content active" id="is-teoria">
+      <div class="concept">
+        <div class="concept-title">¿Qué representa la IS?</div>
+        <p>La curva IS muestra todas las combinaciones de <strong>tasa de interés (i)</strong> y <strong>producción/PBI (Y)</strong> que equilibran el mercado de bienes. La "I" es inversión y la "S" es ahorro (del inglés <em>Saving</em>).</p>
+      </div>
+
+      <div class="card">
+        <h3>La lógica en 3 pasos</h3>
+        <p>
+          <strong>Paso 1:</strong> La tasa de interés es el costo de pedir dinero prestado.<br><br>
+          <strong>Paso 2:</strong> Cuando la tasa baja → las empresas invierten más (financiarse es más barato) → se produce más → el PBI sube.<br><br>
+          <strong>Paso 3:</strong> Cuando la tasa sube → las empresas invierten menos → se produce menos → el PBI baja.
+        </p>
+      </div>
+
+      <div class="concept" style="border-left-color:var(--accent3)">
+        <div class="concept-title" style="color:var(--accent3)">Analogía simple</div>
+        <p>Pensá en la tasa de interés como el precio de un crédito hipotecario. Si el banco cobra 3% anual, muchísima gente compra casa → mucha construcción → mucha producción. Si cobra 25% anual, nadie puede pagar → paralización. Eso es la IS.</p>
+      </div>
+
+      <div class="card">
+        <h3>¿Qué desplaza la curva IS?</h3>
+        <p>
+          La IS se <strong>desplaza hacia la derecha</strong> cuando:<br>
+          → El gobierno <span class="highlight">aumenta el gasto público (G↑)</span><br>
+          → El gobierno <span class="highlight">baja impuestos (T↓)</span><br>
+          → Las empresas o familias quieren gastar más (C↑ o I↑)<br><br>
+          La IS se <strong>desplaza hacia la izquierda</strong> cuando ocurre lo contrario.
+        </p>
+      </div>
+
+      <div class="alert alert-info">
+        <div class="alert-icon">💡</div>
+        <div>Regla de oro: <strong>la IS tiene pendiente negativa</strong> (baja de izquierda a derecha). Esto siempre es así porque tasa alta = menos inversión = menos Y.</div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="is-grafico">
+      <div class="graph-container">
+        <div class="graph-title">— Curva IS: Tasa de interés vs. Producción</div>
+        <canvas id="canvas-is"></canvas>
+        <div class="graph-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--is)"></div>Curva IS</div>
+        </div>
+      </div>
+      <div class="concept">
+        <div class="concept-title">Cómo leer el gráfico</div>
+        <p>
+          • <strong>Eje vertical (i):</strong> tasa de interés — cuánto cuesta pedir plata prestada.<br>
+          • <strong>Eje horizontal (Y):</strong> producción / PBI — cuánto produce la economía.<br>
+          • <strong>Pendiente negativa:</strong> si sube i, baja Y. Si baja i, sube Y.<br>
+          • <strong>Cada punto</strong> sobre la curva es un equilibrio del mercado de bienes.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Puntos fuera de la curva</h3>
+        <p>
+          <span class="highlight hl-red">Arriba de la IS</span> → hay más ahorro que inversión → exceso de oferta en el mercado de bienes → la producción tiene que caer para volver al equilibrio.<br><br>
+          <span class="highlight hl-green">Abajo de la IS</span> → hay más inversión que ahorro → exceso de demanda → la producción tiene que subir.
+        </p>
+      </div>
+    </div>
+
+    <div class="tab-content" id="is-quiz">
+      <div class="quiz-block">
+        <div class="quiz-header">
+          <span>❓ Pregunta 1 de 2 — Curva IS</span>
+        </div>
+        <div class="quiz-question">
+          El gobierno decide <strong>bajar los impuestos</strong>. Las familias ahora tienen más ingreso disponible y gastan más. ¿Qué le pasa a la curva IS?
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','is-q1')">Se mueve hacia la izquierda</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'correct','is-q1')">Se mueve hacia la derecha</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','is-q1')">Su pendiente se vuelve más empinada</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','is-q1')">No se mueve, solo cambia la tasa</button>
+        </div>
+        <div class="quiz-feedback" id="is-q1">
+          <strong>✅ Correcto.</strong> Bajar impuestos aumenta el gasto de las familias (C sube). Eso genera más demanda de bienes, más producción para cualquier nivel de tasa de interés → la curva IS se desplaza a la <strong>derecha</strong>. Regla: todo lo que aumente el gasto mueve la IS a la derecha.
+        </div>
+      </div>
+
+      <div class="quiz-block">
+        <div class="quiz-header">
+          <span>❓ Pregunta 2 de 2 — Curva IS</span>
+        </div>
+        <div class="quiz-question">
+          Si estamos en un punto <strong>por encima</strong> de la curva IS, ¿qué significa eso?
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','is-q2')">La economía está en equilibrio</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','is-q2')">Hay exceso de demanda de bienes</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'correct','is-q2')">Hay exceso de oferta de bienes (la tasa es "muy alta")</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','is-q2')">El PBI es demasiado bajo para esa tasa</button>
+        </div>
+        <div class="quiz-feedback" id="is-q2">
+          <strong>✅ Correcto.</strong> Arriba de la IS la tasa de interés es demasiado alta para el nivel de producción → nadie invierte → hay más oferta de bienes que demanda → la economía "empuja" la producción hacia abajo para volver al equilibrio.
+        </div>
+      </div>
+
+      <div style="text-align:right;margin-top:16px">
+        <button onclick="goTo('d1-lm')" style="background:var(--surface2);color:var(--accent);border:1px solid var(--accent);padding:10px 24px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;">Siguiente: Curva LM →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 1 – LM ============ -->
+<div class="page" id="page-d1-lm">
+  <div class="page-header" data-day="D1">
+    <div class="tag">Día 1 · Parte 2</div>
+    <h2>La Curva LM + Equilibrio IS-LM</h2>
+    <p>El mercado de dinero y el punto donde todo se junta</p>
+  </div>
+  <div class="content">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(this,'lm-teoria')">📖 Teoría</div>
+      <div class="tab" onclick="switchTab(this,'lm-equilibrio')">⚖️ Equilibrio</div>
+      <div class="tab" onclick="switchTab(this,'lm-quiz')">✏️ Quiz</div>
+    </div>
+
+    <div class="tab-content active" id="lm-teoria">
+      <div class="concept">
+        <div class="concept-title">¿Qué representa la LM?</div>
+        <p>La curva LM muestra todas las combinaciones de tasa de interés (i) y producción (Y) que equilibran el mercado de dinero. La "L" es demanda de liquidez y la "M" es la oferta de dinero.</p>
+      </div>
+
+      <div class="card">
+        <h3>La lógica en 3 pasos</h3>
+        <p>
+          <strong>Paso 1:</strong> Cuando la economía produce más (Y sube), la gente necesita más dinero para hacer transacciones (comprar, pagar sueldos, etc.).<br><br>
+          <strong>Paso 2:</strong> Pero si la oferta de dinero es fija (el Banco Central no imprimió más), esa mayor demanda de dinero <strong>sube la tasa de interés</strong>.<br><br>
+          <strong>Paso 3:</strong> Conclusión: más producción → más demanda de dinero → sube la tasa. La LM tiene pendiente <strong>positiva</strong>.
+        </p>
+      </div>
+
+      <div class="concept" style="border-left-color:var(--accent3)">
+        <div class="concept-title" style="color:var(--accent3)">Analogía</div>
+        <p>Si en un mercado hay más compradores (más demanda de dinero) pero la misma cantidad de productos (dinero fijo), el precio sube. El "precio del dinero" es la tasa de interés. Más economía activa → más "compradores" de dinero → sube la tasa.</p>
+      </div>
+
+      <div class="card">
+        <h3>¿Qué desplaza la curva LM?</h3>
+        <p>
+          <strong>Solo la política monetaria mueve la LM.</strong><br><br>
+          → El Banco Central <span class="highlight">aumenta la oferta de dinero (M↑)</span> → hay más dinero disponible → la tasa baja para el mismo Y → LM se desplaza a la <strong>derecha</strong>.<br><br>
+          → El Banco Central <span class="highlight">reduce la oferta de dinero (M↓)</span> → escasez de dinero → sube la tasa → LM se desplaza a la <strong>izquierda</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="tab-content" id="lm-equilibrio">
+      <div class="graph-container">
+        <div class="graph-title">— Equilibrio IS-LM: donde se cruzan las dos curvas</div>
+        <canvas id="canvas-islm"></canvas>
+        <div class="graph-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--is)"></div>IS (mercado bienes)</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--lm)"></div>LM (mercado dinero)</div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">El punto de equilibrio (i*, Y*)</div>
+        <p>
+          Donde IS y LM se cruzan, la economía está en equilibrio <strong>simultáneo</strong> en el mercado de bienes Y en el mercado de dinero.<br><br>
+          <span class="highlight">i*</span> = la tasa de interés de equilibrio<br>
+          <span class="highlight">Y*</span> = el PBI de equilibrio<br><br>
+          Cualquier política económica (fiscal o monetaria) desplaza una de las dos curvas y cambia ese punto de equilibrio.
+        </p>
+      </div>
+
+      <div class="alert alert-info">
+        <div class="alert-icon">📌</div>
+        <div>Para el parcial: siempre dibujá el gráfico con IS en pendiente negativa y LM en pendiente positiva. Marcá el punto de cruce como (Y*, i*). Eso ya te da puntos.</div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="lm-quiz">
+      <div class="quiz-block">
+        <div class="quiz-header"><span>❓ Pregunta 1 de 2 — Curva LM</span></div>
+        <div class="quiz-question">
+          El Banco Central <strong>imprime más pesos</strong> (aumenta la oferta de dinero). ¿Qué pasa con la curva LM y con la tasa de interés?
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','lm-q1')">LM se mueve a la izquierda, sube la tasa</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'correct','lm-q1')">LM se mueve a la derecha, baja la tasa</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','lm-q1')">LM no se mueve, sube la tasa</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','lm-q1')">LM se mueve a la derecha, sube la tasa</button>
+        </div>
+        <div class="quiz-feedback" id="lm-q1">
+          <strong>✅ Correcto.</strong> Más dinero disponible → para el mismo nivel de Y, ahora sobra dinero → la tasa baja para equilibrar el mercado → la curva LM se desplaza hacia la derecha (más producción al mismo nivel de tasa).
+        </div>
+      </div>
+
+      <div class="quiz-block">
+        <div class="quiz-header"><span>❓ Pregunta 2 de 2 — Equilibrio</span></div>
+        <div class="quiz-question">
+          En el gráfico IS-LM, ¿qué ocurre si el gobierno aumenta el gasto público?
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','lm-q2')">La LM se desplaza a la derecha</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'correct','lm-q2')">La IS se desplaza a la derecha → sube Y y sube i</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','lm-q2')">La IS se desplaza a la izquierda → baja Y</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','lm-q2')">No pasa nada si la LM no se mueve</button>
+        </div>
+        <div class="quiz-feedback" id="lm-q2">
+          <strong>✅ Correcto.</strong> Más gasto público → más demanda de bienes → IS se desplaza a la derecha → nuevo equilibrio con mayor Y* (más producción) y mayor i* (mayor tasa). Esto último es clave para entender el crowding-out del Día 2.
+        </div>
+      </div>
+
+      <div style="text-align:right;margin-top:16px">
+        <button onclick="goTo('d2-pol')" style="background:var(--surface2);color:var(--accent);border:1px solid var(--accent);padding:10px 24px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;">Día 2: Políticas →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 2 – POLÍTICAS ============ -->
+<div class="page" id="page-d2-pol">
+  <div class="page-header" data-day="D2">
+    <div class="tag">Día 2 · Parte 1</div>
+    <h2>Política Fiscal y Monetaria</h2>
+    <p>Las dos herramientas que tiene el Estado para manejar la economía</p>
+  </div>
+  <div class="content">
+    <div class="concept">
+      <div class="concept-title">La diferencia fundamental</div>
+      <p>
+        <span class="highlight">Política Fiscal</span> = el gobierno sube/baja impuestos o gasto público → mueve la <strong>curva IS</strong>.<br><br>
+        <span class="highlight">Política Monetaria</span> = el Banco Central sube/baja la cantidad de dinero → mueve la <strong>curva LM</strong>.
+      </p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Política Fiscal Expansiva</div>
+      <div class="card">
+        <h3>¿Qué es?</h3>
+        <p>El gobierno <strong>aumenta el gasto (G↑) o baja impuestos (T↓)</strong>. Objetivo: estimular la economía cuando está en recesión.</p>
+      </div>
+      <div class="card">
+        <h3>Efecto en IS-LM</h3>
+        <p>
+          1. G↑ → más demanda de bienes → <span class="highlight">IS se desplaza a la derecha</span><br>
+          2. Nuevo equilibrio: <span class="highlight hl-green">Y* sube</span> (más producción) e <span class="highlight hl-red">i* sube</span> (la mayor demanda de dinero para financiar más actividad eleva la tasa)
+        </p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Política Monetaria Expansiva</div>
+      <div class="card">
+        <h3>¿Qué es?</h3>
+        <p>El Banco Central <strong>aumenta la oferta de dinero (M↑)</strong>. En Argentina: imprime pesos o baja la tasa de referencia.</p>
+      </div>
+      <div class="card">
+        <h3>Efecto en IS-LM</h3>
+        <p>
+          1. M↑ → más dinero disponible → <span class="highlight">LM se desplaza a la derecha</span><br>
+          2. Nuevo equilibrio: <span class="highlight hl-green">Y* sube</span> (más producción) e <span class="highlight hl-red">i* baja</span> (más dinero disponible abarata el crédito)
+        </p>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:rgba(240,193,75,0.3)">
+      <h3>Tabla resumen — Para memorizar</h3>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;margin-top:10px">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border)">
+              <th style="text-align:left;padding:8px;color:var(--text-muted);font-family:'DM Mono',monospace;font-size:0.65rem;text-transform:uppercase">Política</th>
+              <th style="padding:8px;color:var(--text-muted);font-family:'DM Mono',monospace;font-size:0.65rem;text-transform:uppercase">Curva que mueve</th>
+              <th style="padding:8px;color:var(--accent3);font-family:'DM Mono',monospace;font-size:0.65rem;text-transform:uppercase">Y*</th>
+              <th style="padding:8px;color:var(--accent2);font-family:'DM Mono',monospace;font-size:0.65rem;text-transform:uppercase">i*</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(42,42,61,0.5)">
+              <td style="padding:10px 8px">Fiscal expansiva (G↑ o T↓)</td>
+              <td style="padding:10px 8px;text-align:center"><span class="highlight">IS → derecha</span></td>
+              <td style="padding:10px 8px;text-align:center;color:var(--accent3)">↑ SUBE</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--accent2)">↑ SUBE</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(42,42,61,0.5)">
+              <td style="padding:10px 8px">Fiscal contractiva (G↓ o T↑)</td>
+              <td style="padding:10px 8px;text-align:center"><span class="highlight">IS → izquierda</span></td>
+              <td style="padding:10px 8px;text-align:center;color:var(--accent2)">↓ BAJA</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--accent3)">↓ BAJA</td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(42,42,61,0.5)">
+              <td style="padding:10px 8px">Monetaria expansiva (M↑)</td>
+              <td style="padding:10px 8px;text-align:center"><span class="highlight hl-green">LM → derecha</span></td>
+              <td style="padding:10px 8px;text-align:center;color:var(--accent3)">↑ SUBE</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--accent3)">↓ BAJA</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 8px">Monetaria contractiva (M↓)</td>
+              <td style="padding:10px 8px;text-align:center"><span class="highlight hl-green">LM → izquierda</span></td>
+              <td style="padding:10px 8px;text-align:center;color:var(--accent2)">↓ BAJA</td>
+              <td style="padding:10px 8px;text-align:center;color:var(--accent2)">↑ SUBE</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="text-align:right;margin-top:24px">
+      <button onclick="goTo('d2-crowding')" style="background:var(--surface2);color:var(--accent);border:1px solid var(--accent);padding:10px 24px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;">Siguiente: Crowding-Out →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 2 – CROWDING OUT ============ -->
+<div class="page" id="page-d2-crowding">
+  <div class="page-header" data-day="D2">
+    <div class="tag">Día 2 · Parte 2</div>
+    <h2>Efecto Crowding-Out</h2>
+    <p>Por qué el gasto del gobierno puede "expulsar" inversión privada</p>
+  </div>
+  <div class="content">
+    <div class="concept">
+      <div class="concept-title">La paradoja del gasto público</div>
+      <p>Cuando el gobierno gasta más, la economía crece... pero la tasa de interés también sube. Esa suba de tasa hace que las empresas inviertan menos. El gobierno "desplaza" (crowd out) a la inversión privada. Eso es el crowding-out.</p>
+    </div>
+
+    <div class="card">
+      <h3>El mecanismo paso a paso</h3>
+      <p>
+        1. Gobierno sube gasto (G↑)<br>
+        2. IS se desplaza a la derecha<br>
+        3. Nuevo equilibrio: Y sube, pero también sube i<br>
+        4. La suba de i encarece el crédito → las empresas privadas invierten menos (I↓)<br>
+        5. Esa caída de inversión privada <strong>compensa parcialmente</strong> el aumento de gasto público<br>
+        6. El aumento neto de Y es <strong>menor</strong> que el multiplicador puro indicaría
+      </p>
+    </div>
+
+    <div class="concept" style="border-left-color:var(--accent3)">
+      <div class="concept-title" style="color:var(--accent3)">Analogía</div>
+      <p>Es como si en un café hay 10 sillas. Llega un grupo de 6 amigos del gobierno y ocupa 6 sillas. Ahora solo quedan 4 sillas para clientes privados que querían venir. El gobierno "desplazó" a los clientes privados. Esas 4 sillas son la inversión privada que no ocurrió.</p>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-header"><span>❓ Quiz — Crowding-Out</span></div>
+      <div class="quiz-question">
+        Si la curva LM es <strong>completamente horizontal</strong> (caso keynesiano extremo / trampa de liquidez), ¿cuánto crowding-out ocurre?
+      </div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','co-q1')">Mucho crowding-out, la política fiscal es ineficaz</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'correct','co-q1')">Cero crowding-out, la política fiscal es totalmente eficaz</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','co-q1')">Crowding-out parcial como siempre</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','co-q1')">Depende del gasto del gobierno</button>
+      </div>
+      <div class="quiz-feedback" id="co-q1">
+        <strong>✅ Correcto.</strong> Si la LM es horizontal, cuando la IS se desplaza a la derecha, Y sube pero i NO sube (la tasa queda fija). Si i no sube, la inversión privada no cae → no hay crowding-out. La política fiscal es 100% efectiva. Este es el caso keynesiano extremo (trampa de liquidez).
+      </div>
+    </div>
+
+    <div style="text-align:right;margin-top:24px">
+      <button onclick="goTo('d3-daoa')" style="background:var(--surface2);color:var(--accent);border:1px solid var(--accent);padding:10px 24px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;">Día 3: DA-OA →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 3 – DA-OA ============ -->
+<div class="page" id="page-d3-daoa">
+  <div class="page-header" data-day="D3">
+    <div class="tag">Día 3 · Parte 1</div>
+    <h2>Demanda y Oferta Agregada</h2>
+    <p>Modelos clásico y keynesiano — la gran batalla</p>
+  </div>
+  <div class="content">
+    <div class="concept">
+      <div class="concept-title">¿Qué es la Demanda Agregada (DA)?</div>
+      <p>La DA muestra cuánto quieren gastar <strong>todos los actores de la economía</strong> (familias, empresas, gobierno, sector externo) a cada nivel de precios. Cuando los precios suben, la gente puede comprar menos → la DA tiene pendiente negativa.</p>
+    </div>
+
+    <div class="concept" style="border-left-color:var(--accent3)">
+      <div class="concept-title" style="color:var(--accent3)">¿Qué es la Oferta Agregada (OA)?</div>
+      <p>La OA muestra cuánto quieren producir <strong>las empresas</strong> a cada nivel de precios. Aquí es donde aparece la diferencia entre el modelo clásico y el keynesiano.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Los tres casos de Oferta Agregada</div>
+
+      <div class="card">
+        <h3>1. Caso Keynesiano Extremo (OA horizontal)</h3>
+        <p>
+          Los precios son <strong>completamente rígidos</strong>. Las empresas producen todo lo que se demande sin subir precios.<br>
+          → Las políticas fiscal y monetaria son <strong>muy efectivas</strong>: aumentan Y sin generar inflación.<br>
+          → Situación: economía en recesión profunda con mucho desempleo.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>2. Caso Keynesiano Intermedio (OA con pendiente positiva)</h3>
+        <p>
+          Los precios son <strong>parcialmente flexibles</strong>. Cuando sube la demanda, sube un poco el Y y un poco los precios.<br>
+          → Las políticas tienen efecto <strong>mixto</strong>: parte va a más producción, parte a más inflación.<br>
+          → El caso más realista.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>3. Caso Clásico (OA vertical)</h3>
+        <p>
+          Los precios son <strong>completamente flexibles</strong>. La economía ya está en pleno empleo. Producir más es imposible a corto plazo.<br>
+          → Las políticas fiscal y monetaria <strong>no aumentan Y</strong>, solo generan inflación.<br>
+          → Situación: economía en pleno empleo.
+        </p>
+      </div>
+    </div>
+
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠️</div>
+      <div>El caso clásico (OA vertical) y keynesiano (OA horizontal) son los extremos teóricos. El parcial suele preguntar cuál aplica según la situación. Clave: <strong>desempleo → keynesiano. Pleno empleo → clásico.</strong></div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-header"><span>❓ Quiz — DA-OA</span></div>
+      <div class="quiz-question">
+        Argentina está en una recesión con 15% de desempleo. El gobierno aplica política fiscal expansiva. Según el modelo keynesiano, ¿qué pasa con el PBI y los precios?
+      </div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','da-q1')">PBI no cambia, solo suben los precios</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'correct','da-q1')">PBI sube bastante, precios suben poco o nada</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','da-q1')">PBI baja, precios suben</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','da-q1')">PBI sube, pero la OA se desplaza a la izquierda</button>
+      </div>
+      <div class="quiz-feedback" id="da-q1">
+        <strong>✅ Correcto.</strong> Con 15% de desempleo hay mucha capacidad ociosa. La OA es relativamente plana (caso keynesiano). La política expansiva desplaza la DA a la derecha → el resultado es principalmente más Y (producción) con poca presión sobre los precios.
+      </div>
+    </div>
+
+    <div style="text-align:right;margin-top:24px">
+      <button onclick="goTo('d3-phillips')" style="background:var(--surface2);color:var(--accent);border:1px solid var(--accent);padding:10px 24px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;">Siguiente: Curva de Phillips →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 3 – PHILLIPS ============ -->
+<div class="page" id="page-d3-phillips">
+  <div class="page-header" data-day="D3">
+    <div class="tag">Día 3 · Parte 2</div>
+    <h2>Curva de Phillips y Expectativas</h2>
+    <p>La relación entre inflación y desempleo</p>
+  </div>
+  <div class="content">
+    <div class="concept">
+      <div class="concept-title">La idea central</div>
+      <p>En el corto plazo existe un trade-off: <strong>menos desempleo = más inflación</strong> y viceversa. No se puede tener simultáneamente inflación baja Y desempleo bajo. Hay que elegir.</p>
+    </div>
+
+    <div class="card">
+      <h3>La curva de Phillips original</h3>
+      <p>
+        Phillips observó empíricamente que cuando el desempleo era bajo, los trabajadores tenían poder de negociación y los salarios (y precios) subían → inflación alta.<br><br>
+        Cuando el desempleo era alto, los trabajadores aceptaban salarios bajos → inflación baja.<br><br>
+        La curva tiene <strong>pendiente negativa</strong> en el eje inflación vs. desempleo.
+      </p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Expectativas Inflacionarias</div>
+      <div class="concept" style="border-left-color:var(--accent2)">
+        <div class="concept-title" style="color:var(--accent2)">El problema de las expectativas</div>
+        <p>Friedman y Phelps argumentaron: si la gente <strong>espera inflación</strong>, la incorpora a los salarios. Los sindicatos piden aumentos de 30% porque esperan 30% de inflación. Eso mismo genera inflación. La curva de Phillips se desplaza hacia arriba.</p>
+      </div>
+
+      <div class="card">
+        <h3>Curva de Phillips con expectativas</h3>
+        <p>
+          <span class="highlight">π = πe + α(u* - u)</span><br><br>
+          Donde:<br>
+          • π = inflación actual<br>
+          • πe = inflación esperada<br>
+          • u = desempleo actual<br>
+          • u* = desempleo natural (NAIRU)<br>
+          • α = sensibilidad<br><br>
+          Si πe sube → toda la curva se desplaza hacia arriba. El gobierno ya no puede reducir el desempleo generando inflación sorpresiva: la gente lo anticipa.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Largo plazo: OA vertical</h3>
+        <p>En el largo plazo, la curva de Phillips es <strong>vertical</strong> en el nivel de desempleo natural (u*). No hay trade-off permanente entre inflación y desempleo. Solo existe en el corto plazo cuando las expectativas se equivocan.</p>
+      </div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-header"><span>❓ Quiz — Phillips</span></div>
+      <div class="quiz-question">
+        El gobierno quiere bajar el desempleo por debajo del nivel natural (u*) y decide aumentar la oferta de dinero repetidamente. Según la teoría de expectativas, ¿qué pasa en el largo plazo?
+      </div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','ph-q1')">El desempleo baja permanentemente</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','ph-q1')">La inflación y el desempleo bajan juntos</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'correct','ph-q1')">El desempleo vuelve a u* pero la inflación queda más alta</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','ph-q1')">Nada cambia porque la política monetaria no afecta el desempleo</button>
+      </div>
+      <div class="quiz-feedback" id="ph-q1">
+        <strong>✅ Correcto.</strong> Inicialmente el desempleo baja (la gente no anticipa la inflación). Pero en el largo plazo, ajustan expectativas, piden más salarios, los costos suben → el desempleo vuelve a u*. El único resultado permanente es más inflación. Esto se llama "aceleración inflacionaria".
+      </div>
+    </div>
+
+    <div style="text-align:right;margin-top:24px">
+      <button onclick="goTo('d4-ext')" style="background:var(--surface2);color:var(--accent);border:1px solid var(--accent);padding:10px 24px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;">Día 4: Economía Abierta →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 4 – EXTERNO ============ -->
+<div class="page" id="page-d4-ext">
+  <div class="page-header" data-day="D4">
+    <div class="tag">Día 4 · Parte 1</div>
+    <h2>Balance de Pagos y Tipo de Cambio</h2>
+    <p>La economía cuando se abre al mundo</p>
+  </div>
+  <div class="content">
+    <div class="concept">
+      <div class="concept-title">¿Qué es el Balance de Pagos (BP)?</div>
+      <p>Es el registro de todas las transacciones económicas entre un país y el resto del mundo. Tiene dos grandes cuentas: <span class="highlight">Cuenta Corriente</span> (exportaciones/importaciones) y <span class="highlight">Cuenta Capital y Financiera</span> (flujos de inversión y préstamos).</p>
+    </div>
+
+    <div class="card">
+      <h3>Tipos de cambio</h3>
+      <p>
+        <strong>Tipo de Cambio Nominal (e):</strong> cuántos pesos cuesta un dólar. Hoy en Argentina son muchos.<br><br>
+        <strong>Tipo de Cambio Real (q):</strong> qué tan caros o baratos son los bienes de un país vs. otro, ajustado por precios.<br><br>
+        <span class="highlight">q = e × (P* / P)</span><br><br>
+        Donde e = tipo nominal, P* = precios externos, P = precios locales.<br><br>
+        Si el TCR sube → los productos locales son más baratos para el mundo → las exportaciones mejoran.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>Regímenes cambiarios</h3>
+      <p>
+        <span class="highlight">Tipo de cambio fijo:</span> el Banco Central promete mantener el tipo de cambio en un valor fijo. Para eso compra/vende dólares. Pierde autonomía de política monetaria.<br><br>
+        <span class="highlight">Tipo de cambio flexible:</span> el mercado determina el tipo de cambio libremente. El Banco Central recupera la política monetaria.
+      </p>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-header"><span>❓ Quiz — Tipo de Cambio</span></div>
+      <div class="quiz-question">
+        Argentina tiene una inflación del 200% anual pero mantiene fijo el tipo de cambio nominal. ¿Qué le pasa al Tipo de Cambio Real?
+      </div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','ext-q1')">El TCR también sube porque e sube</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'correct','ext-q1')">El TCR baja: los productos locales se encarecen → se pierde competitividad</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','ext-q1')">El TCR no cambia porque están relacionados</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','ext-q1')">Las exportaciones mejoran porque hay más oferta</button>
+      </div>
+      <div class="quiz-feedback" id="ext-q1">
+        <strong>✅ Correcto.</strong> Si e es fijo pero P sube mucho (inflación), la fórmula q = e × (P*/P) muestra que q cae. Los productos locales se encarecen en términos reales → las exportaciones caen, las importaciones suben → el país pierde competitividad. Esto es el atraso cambiario, algo muy familiar en Argentina.
+      </div>
+    </div>
+
+    <div style="text-align:right;margin-top:24px">
+      <button onclick="goTo('d4-mf')" style="background:var(--surface2);color:var(--accent);border:1px solid var(--accent);padding:10px 24px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;">Siguiente: Mundell-Fleming →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 4 – MUNDELL-FLEMING ============ -->
+<div class="page" id="page-d4-mf">
+  <div class="page-header" data-day="D4">
+    <div class="tag">Día 4 · Parte 2</div>
+    <h2>Modelo Mundell-Fleming</h2>
+    <p>IS-LM para economías abiertas</p>
+  </div>
+  <div class="content">
+    <div class="concept">
+      <div class="concept-title">¿Qué es Mundell-Fleming?</div>
+      <p>Es la extensión del modelo IS-LM para una economía abierta con movilidad de capitales. Agrega la curva <span class="highlight">BP</span> (balance de pagos) al gráfico IS-LM. El equilibrio requiere que los tres mercados estén en balance simultáneamente.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">La tabla que resume todo</div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table style="width:100%;border-collapse:collapse;font-size:0.82rem">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border)">
+              <th style="text-align:left;padding:12px 16px;color:var(--text-muted);font-family:'DM Mono',monospace;font-size:0.6rem;text-transform:uppercase">Régimen + Política</th>
+              <th style="padding:12px 8px;color:var(--accent3);font-family:'DM Mono',monospace;font-size:0.6rem;text-transform:uppercase">Efecto Y</th>
+              <th style="padding:12px 8px;color:var(--accent2);font-family:'DM Mono',monospace;font-size:0.6rem;text-transform:uppercase">Efectividad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid rgba(42,42,61,0.5)">
+              <td style="padding:12px 16px"><strong>TC Fijo + Fiscal</strong></td>
+              <td style="padding:12px 8px;text-align:center;color:var(--accent3)">↑↑ MUY ALTO</td>
+              <td style="padding:12px 8px;text-align:center"><span class="highlight hl-green">Muy eficaz</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(42,42,61,0.5)">
+              <td style="padding:12px 16px"><strong>TC Fijo + Monetaria</strong></td>
+              <td style="padding:12px 8px;text-align:center;color:var(--accent2)">↔ NULO</td>
+              <td style="padding:12px 8px;text-align:center"><span class="highlight hl-red">Ineficaz</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid rgba(42,42,61,0.5)">
+              <td style="padding:12px 16px"><strong>TC Flexible + Fiscal</strong></td>
+              <td style="padding:12px 8px;text-align:center;color:var(--accent2)">↔ NULO</td>
+              <td style="padding:12px 8px;text-align:center"><span class="highlight hl-red">Ineficaz</span></td>
+            </tr>
+            <tr>
+              <td style="padding:12px 16px"><strong>TC Flexible + Monetaria</strong></td>
+              <td style="padding:12px 8px;text-align:center;color:var(--accent3)">↑↑ MUY ALTO</td>
+              <td style="padding:12px 8px;text-align:center"><span class="highlight hl-green">Muy eficaz</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="alert alert-info">
+      <div class="alert-icon">💡</div>
+      <div>Regla mnemotécnica: <strong>con TC fijo funciona la fiscal. Con TC flexible funciona la monetaria.</strong> Son siempre opuestas. Aprendé esta tabla de memoria: es casi seguro que aparece en el parcial.</div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-header"><span>❓ Quiz — Mundell-Fleming</span></div>
+      <div class="quiz-question">
+        Un país con <strong>tipo de cambio flexible</strong> decide aumentar el gasto público (política fiscal expansiva). Según Mundell-Fleming con perfecta movilidad de capitales, ¿qué pasa con el PBI?
+      </div>
+      <div class="quiz-options">
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','mf-q1')">Sube mucho porque la IS se desplaza</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'correct','mf-q1')">No cambia: la apreciación del TC elimina el efecto</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','mf-q1')">Baja porque el TC sube</button>
+        <button class="quiz-option" onclick="checkQuiz(this,'wrong','mf-q1')">Sube pero con inflación</button>
+      </div>
+      <div class="quiz-feedback" id="mf-q1">
+        <strong>✅ Correcto.</strong> Con TC flexible: G↑ → IS → derecha → i sube → entran capitales del exterior → se aprecia el tipo de cambio → las exportaciones caen (más caras) → IS vuelve a su posición original. El efecto neto sobre Y es cero. La política fiscal es completamente ineficaz.
+      </div>
+    </div>
+
+    <div style="text-align:right;margin-top:24px">
+      <button onclick="goTo('d5-repaso')" style="background:var(--surface2);color:var(--accent);border:1px solid var(--accent);padding:10px 24px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;">Día 5: Repaso Final →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DÍA 5 – REPASO ============ -->
+<div class="page" id="page-d5-repaso">
+  <div class="page-header" data-day="D5">
+    <div class="tag">Día 5 · Final</div>
+    <h2>Repaso + Simulacro de Parcial</h2>
+    <p>Resúmenes ultra-condensados y preguntas tipo parcial Santilli</p>
+  </div>
+  <div class="content">
+
+    <div class="section">
+      <div class="section-title">Resúmenes flash — Las 10 frases que salvan</div>
+      <ul class="checklist" id="flash-list">
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><strong>IS:</strong> pendiente negativa. Más i → menos inversión → menos Y. Gasto público la mueve a la derecha.</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><strong>LM:</strong> pendiente positiva. Más Y → más demanda de dinero → sube i. Más M la mueve a la derecha.</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><strong>Política fiscal:</strong> mueve IS. Y↑ e i↑.</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><strong>Política monetaria:</strong> mueve LM. Y↑ e i↓.</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><strong>Crowding-out:</strong> G↑ → i↑ → I privada↓. La política fiscal se "autofrena".</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><strong>OA clásica:</strong> vertical. Solo inflación, no más Y. Caso pleno empleo.</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><strong>OA keynesiana:</strong> horizontal. Solo sube Y, sin inflación. Caso recesión.</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><strong>Phillips CP:</strong> más inflación = menos desempleo (trade-off). Pendiente negativa.</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><strong>Phillips LP:</strong> vertical en u*. No hay trade-off permanente.</li>
+        <li onclick="toggleCheck(this)"><div class="check-box"></div><strong>Mundell-Fleming:</strong> TC fijo → eficaz la fiscal. TC flexible → eficaz la monetaria.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Simulacro de Parcial — 5 preguntas tipo Santilli</div>
+
+      <div class="quiz-block">
+        <div class="quiz-header"><span>📝 Parcial simulado — Pregunta 1</span></div>
+        <div class="quiz-question">
+          En el modelo IS-LM, una política monetaria expansiva genera un nuevo equilibrio con:
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q1')">Mayor Y y mayor i</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'correct','sim-q1')">Mayor Y y menor i</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q1')">Menor Y y menor i</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q1')">Mayor Y, la tasa no cambia</button>
+        </div>
+        <div class="quiz-feedback" id="sim-q1">
+          <strong>✅ Correcto.</strong> Política monetaria expansiva (M↑) → LM se desplaza a la derecha → nuevo equilibrio: Y* mayor (más producción) e i* menor (el dinero es más abundante y barato). Diferencia clave con la política fiscal, que también sube Y pero sube i.
+        </div>
+      </div>
+
+      <div class="quiz-block">
+        <div class="quiz-header"><span>📝 Parcial simulado — Pregunta 2</span></div>
+        <div class="quiz-question">
+          El efecto crowding-out es <strong>mayor</strong> cuando la curva LM es:
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q2')">Horizontal (trampa de liquidez)</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'correct','sim-q2')">Vertical (caso clásico)</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q2')">Con pendiente positiva normal</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q2')">Cuando la IS también es vertical</button>
+        </div>
+        <div class="quiz-feedback" id="sim-q2">
+          <strong>✅ Correcto.</strong> LM vertical = la tasa de interés sube muchísimo ante cualquier aumento de Y. Cuando G↑ y IS se desplaza a la derecha, i sube enormemente → la inversión privada cae tanto como subió el gasto → crowding-out total. Y no cambia. Es el caso clásico extremo.
+        </div>
+      </div>
+
+      <div class="quiz-block">
+        <div class="quiz-header"><span>📝 Parcial simulado — Pregunta 3</span></div>
+        <div class="quiz-question">
+          Según la Curva de Phillips con expectativas adaptativas, si el gobierno mantiene la inflación por encima de lo esperado durante varios períodos, las expectativas inflacionarias:
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q3')">Bajan porque la gente se acostumbra</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'correct','sim-q3')">Suben y desplazan la curva de Phillips hacia arriba</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q3')">Permanecen estables</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q3')">Suben pero la curva no se desplaza</button>
+        </div>
+        <div class="quiz-feedback" id="sim-q3">
+          <strong>✅ Correcto.</strong> Con expectativas adaptativas, la gente aprende de la experiencia. Si la inflación fue siempre mayor que la esperada, ajustan πe al alza. Eso desplaza toda la Curva de Phillips hacia arriba: para el mismo nivel de desempleo, ahora hay más inflación. El gobierno necesita cada vez más inflación para bajar el desempleo.
+        </div>
+      </div>
+
+      <div class="quiz-block">
+        <div class="quiz-header"><span>📝 Parcial simulado — Pregunta 4</span></div>
+        <div class="quiz-question">
+          En el modelo Mundell-Fleming con <strong>tipo de cambio fijo</strong> y perfecta movilidad de capitales, una política monetaria expansiva:
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q4')">Aumenta el PBI significativamente</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q4')">Aumenta el PBI pero genera inflación</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'correct','sim-q4')">Es completamente ineficaz: el BC pierde las reservas</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q4')">Deprecia el tipo de cambio y mejora exportaciones</button>
+        </div>
+        <div class="quiz-feedback" id="sim-q4">
+          <strong>✅ Correcto.</strong> Con TC fijo: M↑ → baja i → salen capitales al exterior (buscan mejor tasa) → presión para que suba el TC → el BC tiene que vender reservas para mantener el TC fijo → la oferta de dinero vuelve a su nivel original. Resultado: política monetaria ineficaz. El BC "pierde" reservas sin lograr nada.
+        </div>
+      </div>
+
+      <div class="quiz-block">
+        <div class="quiz-header"><span>📝 Parcial simulado — Pregunta 5</span></div>
+        <div class="quiz-question">
+          En el caso clásico de la Oferta Agregada (OA vertical), un aumento de la Demanda Agregada produce:
+        </div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q5')">Aumento del PBI sin inflación</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q5')">Aumento del PBI con algo de inflación</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'correct','sim-q5')">Solo inflación, el PBI no cambia</button>
+          <button class="quiz-option" onclick="checkQuiz(this,'wrong','sim-q5')">Caída del PBI por el efecto crowding-out</button>
+        </div>
+        <div class="quiz-feedback" id="sim-q5">
+          <strong>✅ Correcto.</strong> Con OA vertical (caso clásico), la economía ya está en pleno empleo. No hay capacidad para producir más. Entonces, cualquier estímulo de DA solo sube los precios. La producción es fija en el nivel de pleno empleo. Todo el ajuste va a inflación, nada va a más Y.
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Tu puntaje del simulacro</div>
+      <div class="score-display">
+        <div class="score-number" id="score-num">—</div>
+        <div class="score-label">
+          <strong>preguntas correctas del simulacro</strong><br>
+          Respondé todas las preguntas para ver tu puntaje
+        </div>
+      </div>
+      <button onclick="calcScore()" style="background:var(--accent);color:var(--bg);border:none;padding:12px 28px;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.85rem;cursor:pointer;margin-top:8px">Calcular mi puntaje</button>
+    </div>
+
+    <div class="alert alert-info" style="margin-top:24px">
+      <div class="alert-icon">🎯</div>
+      <div><strong>Último consejo antes del parcial:</strong> la noche anterior, solo repasá la tabla de Mundell-Fleming y el resumen flash de 10 frases. No estudies cosas nuevas. Dormí bien. Lleva lápiz para dibujar los gráficos a mano.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+// ---- NAVIGATION ----
+const pages = {};
+const navItems = document.querySelectorAll('.nav-item');
+
+function goTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+
+  // find matching nav
+  navItems.forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) {
+      n.classList.add('active');
+    }
+  });
+
+  window.scrollTo(0, 0);
+  updateProgress();
+}
+
+// ---- TABS ----
+function switchTab(tabEl, contentId) {
+  const container = tabEl.closest('.content') || tabEl.parentElement.parentElement;
+  container.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  container.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  tabEl.classList.add('active');
+  const content = document.getElementById(contentId);
+  if (content) content.classList.add('active');
+
+  // Draw graphs when tab becomes active
+  if (contentId === 'is-grafico') setTimeout(drawIS, 50);
+  if (contentId === 'lm-equilibrio') setTimeout(drawISLM, 50);
+}
+
+// ---- QUIZ ----
+const quizState = {};
+
+function checkQuiz(btn, result, qId) {
+  const block = btn.closest('.quiz-block');
+  const opts = block.querySelectorAll('.quiz-option');
+  opts.forEach(o => {
+    o.disabled = true;
+    if (o === btn) {
+      o.classList.add(result === 'correct' ? 'correct' : 'wrong');
+    }
+  });
+
+  const feedback = document.getElementById(qId);
+  if (feedback) {
+    feedback.classList.add('show');
+    feedback.classList.add(result === 'correct' ? 'correct-fb' : 'wrong-fb');
+  }
+
+  quizState[qId] = result;
+  
+  // mark nav item as completed if it's a quiz
+  navItems.forEach(n => {
+    if (n.classList.contains('active')) n.classList.add('completed');
+  });
+
+  updateProgress();
+}
+
+// ---- CHECKLIST ----
+function toggleCheck(li) {
+  li.classList.toggle('done');
+  const box = li.querySelector('.check-box');
+  box.textContent = li.classList.contains('done') ? '✓' : '';
+  updateProgress();
+}
+
+// ---- PROGRESS ----
+function updateProgress() {
+  const total = Object.keys(quizState).length;
+  const correct = Object.values(quizState).filter(v => v === 'correct').length;
+  const pct = total === 0 ? 0 : Math.round((correct / 11) * 100); // 11 total questions
+  document.getElementById('progress-fill').style.width = Math.min(pct + (total * 4), 100) + '%';
+  document.getElementById('progress-pct').textContent = Math.min(pct + (total * 4), 100) + '%';
+}
+
+// ---- SCORE ----
+function calcScore() {
+  const simQuestions = ['sim-q1','sim-q2','sim-q3','sim-q4','sim-q5'];
+  const answered = simQuestions.filter(q => quizState[q]);
+  const correct = simQuestions.filter(q => quizState[q] === 'correct');
+  
+  const scoreEl = document.getElementById('score-num');
+  scoreEl.textContent = correct.length + '/5';
+  
+  const pct = (correct.length / 5) * 100;
+  if (pct >= 80) scoreEl.style.color = 'var(--accent3)';
+  else if (pct >= 60) scoreEl.style.color = 'var(--accent)';
+  else scoreEl.style.color = 'var(--accent2)';
+}
+
+// ---- CANVAS: IS ----
+function drawIS() {
+  const canvas = document.getElementById('canvas-is');
+  if (!canvas) return;
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio || 480;
+  canvas.height = 280 * window.devicePixelRatio || 280;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  ctx.scale(dpr, dpr);
+  const W = canvas.width / dpr;
+  const H = canvas.height / dpr;
+
+  ctx.clearRect(0,0,W,H);
+
+  const pad = { l:50, r:30, t:20, b:40 };
+  const gW = W - pad.l - pad.r;
+  const gH = H - pad.t - pad.b;
+
+  // axes
+  ctx.strokeStyle = '#2a2a3d';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + gH);
+  ctx.lineTo(pad.l + gW, pad.t + gH);
+  ctx.stroke();
+
+  // labels
+  ctx.fillStyle = '#7a7a9a';
+  ctx.font = '11px DM Mono, monospace';
+  ctx.fillText('i', pad.l - 15, pad.t + 5);
+  ctx.fillText('Y', pad.l + gW + 5, pad.t + gH + 4);
+
+  // IS curve
+  ctx.strokeStyle = '#f0c14b';
+  ctx.lineWidth = 2.5;
+  ctx.shadowColor = '#f0c14b';
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.moveTo(pad.l + 20, pad.t + 20);
+  ctx.bezierCurveTo(
+    pad.l + gW * 0.3, pad.t + gH * 0.35,
+    pad.l + gW * 0.6, pad.t + gH * 0.65,
+    pad.l + gW - 20, pad.t + gH - 20
+  );
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // label
+  ctx.fillStyle = '#f0c14b';
+  ctx.font = 'bold 13px Syne, sans-serif';
+  ctx.fillText('IS', pad.l + gW - 10, pad.t + gH - 25);
+
+  // equilibrium note
+  ctx.fillStyle = '#7a7a9a';
+  ctx.font = '10px DM Mono, monospace';
+  ctx.fillText('i alta → Y baja', pad.l + 8, pad.t + 40);
+  ctx.fillText('i baja → Y sube', pad.l + gW * 0.55, pad.t + gH - 5);
+}
+
+// ---- CANVAS: IS-LM ----
+function drawISLM() {
+  const canvas = document.getElementById('canvas-islm');
+  if (!canvas) return;
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio || 480;
+  canvas.height = 280 * window.devicePixelRatio || 280;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  ctx.scale(dpr, dpr);
+  const W = canvas.width / dpr;
+  const H = canvas.height / dpr;
+
+  ctx.clearRect(0,0,W,H);
+
+  const pad = { l:50, r:30, t:20, b:40 };
+  const gW = W - pad.l - pad.r;
+  const gH = H - pad.t - pad.b;
+
+  // axes
+  ctx.strokeStyle = '#2a2a3d';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + gH);
+  ctx.lineTo(pad.l + gW, pad.t + gH);
+  ctx.stroke();
+
+  ctx.fillStyle = '#7a7a9a';
+  ctx.font = '11px DM Mono, monospace';
+  ctx.fillText('i', pad.l - 15, pad.t + 5);
+  ctx.fillText('Y', pad.l + gW + 5, pad.t + gH + 4);
+
+  // IS
+  ctx.strokeStyle = '#f0c14b';
+  ctx.lineWidth = 2.5;
+  ctx.shadowColor = '#f0c14b';
+  ctx.shadowBlur = 6;
+  ctx.beginPath();
+  ctx.moveTo(pad.l + 20, pad.t + 20);
+  ctx.bezierCurveTo(
+    pad.l + gW * 0.3, pad.t + gH * 0.35,
+    pad.l + gW * 0.6, pad.t + gH * 0.65,
+    pad.l + gW - 20, pad.t + gH - 20
+  );
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#f0c14b';
+  ctx.font = 'bold 13px Syne, sans-serif';
+  ctx.fillText('IS', pad.l + gW - 12, pad.t + gH - 22);
+
+  // LM
+  ctx.strokeStyle = '#5ce0b0';
+  ctx.lineWidth = 2.5;
+  ctx.shadowColor = '#5ce0b0';
+  ctx.shadowBlur = 6;
+  ctx.beginPath();
+  ctx.moveTo(pad.l + 20, pad.t + gH - 20);
+  ctx.bezierCurveTo(
+    pad.l + gW * 0.3, pad.t + gH * 0.65,
+    pad.l + gW * 0.6, pad.t + gH * 0.35,
+    pad.l + gW - 20, pad.t + 20
+  );
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#5ce0b0';
+  ctx.fillText('LM', pad.l + gW - 12, pad.t + 30);
+
+  // equilibrium point — approx intersection
+  const ex = pad.l + gW * 0.5;
+  const ey = pad.t + gH * 0.5;
+
+  ctx.beginPath();
+  ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // dashed lines to axes
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = '#3a3a55';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(ex, ey);
+  ctx.lineTo(pad.l, ey);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(ex, ey);
+  ctx.lineTo(ex, pad.t + gH);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // labels
+  ctx.fillStyle = '#e8e8f0';
+  ctx.font = '10px DM Mono, monospace';
+  ctx.fillText('i*', pad.l - 20, ey + 4);
+  ctx.fillText('Y*', ex - 5, pad.t + gH + 14);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 10px DM Mono, monospace';
+  ctx.fillText('E', ex + 8, ey - 6);
+}
+
+// Draw on initial load if needed
+window.addEventListener('load', () => {
+  // auto-draw if those pages become active
+});
+
+// Redraw on resize
+window.addEventListener('resize', () => {
+  if (document.getElementById('is-grafico')?.classList.contains('active')) drawIS();
+  if (document.getElementById('lm-equilibrio')?.classList.contains('active')) drawISLM();
+});
+</script>
+</body>
+</html>
